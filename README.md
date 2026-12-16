@@ -2,7 +2,7 @@
 
 Read Memova Local events, daily reviews, transcripts, meeting notes, favorites and requested original audio in a file-enabled agent. The reader checks the active day manifest and validates file sizes and SHA-256 before returning evidence.
 
-Release `v0.2.0` reads the App's automatic iCloud sync V1 and the earlier preview export. Mac discovery requires that the local iCloud Drive account can access the published files.
+Release `v0.3.0` reads both localized filenames and legacy hash-based paths in the same App V1 export. It also supports the earlier preview export. Mac discovery requires that the local iCloud Drive account can access the published files.
 
 ## Install in Codex
 
@@ -10,19 +10,19 @@ Install the whole Skill checkout under your project's `.agents/skills/memova-icl
 
 ```sh
 mkdir -p .agents/skills
-git clone --branch v0.2.0 --depth 1 \
+git clone --branch v0.3.0 --depth 1 \
   https://github.com/Memova-ai/memova-icloud-export.git \
   .agents/skills/memova-icloud-export
 ```
 
-Start a Codex session in that project and invoke `$memova-icloud-export`. If you installed `v0.1.0` with Git, fetch the new tag and switch your checkout to it.
+Start a Codex session in that project and invoke `$memova-icloud-export`. If you installed an earlier version with Git, fetch the new tag and switch your checkout to it.
 
 ```sh
-git -C .agents/skills/memova-icloud-export fetch origin tag v0.2.0
-git -C .agents/skills/memova-icloud-export switch --detach v0.2.0
+git -C .agents/skills/memova-icloud-export fetch origin tag v0.3.0
+git -C .agents/skills/memova-icloud-export switch --detach v0.3.0
 ```
 
-To install from a release archive, place the entire extracted folder at `.agents/skills/memova-icloud-export` so `SKILL.md` is at the top level. Other clients that support the Agent Skills format can use the same folder with their own installation workflow. [Release archive](https://github.com/Memova-ai/memova-icloud-export/releases/tag/v0.2.0) · [Codex skill locations](https://learn.chatgpt.com/docs/build-skills) · [Agent Skills format](https://agentskills.io/specification)
+To install from a release archive, place the entire extracted folder at `.agents/skills/memova-icloud-export` so `SKILL.md` is at the top level. Other clients that support the Agent Skills format can use the same folder with their own installation workflow. [Release archive](https://github.com/Memova-ai/memova-icloud-export/releases/tag/v0.3.0) · [Codex skill locations](https://learn.chatgpt.com/docs/build-skills) · [Agent Skills format](https://agentskills.io/specification)
 
 The reader requires Python 3.9 or later. Automatic discovery uses macOS and the local account's iCloud Drive. A POSIX runtime can read an explicitly supplied export copy. No additional Python package is needed for the reader.
 
@@ -57,7 +57,7 @@ Development uses **Memova Exports Dev → app-v1**. The preview remains availabl
 
 ## App integration and development
 
-- [App V1 sync contract](references/app-v1-sync.md) defines the six categories, manifest and fixed paths. The [preview contract](references/v1-export.md) documents the earlier three-category export.
+- [App V1 sync contract](references/app-v1-sync.md) defines the six categories, manifest and supported paths. The [preview contract](references/v1-export.md) documents the earlier three-category export.
 - The [schemas](references/schemas) include the shared transcript structure and the preview marker and manifest. The [bundled synthetic fixture](assets/synthetic/v1) is in the preview format. Tests also construct a synthetic App V1 export.
 - App teams should run `validate --root <export-directory>` against files produced by the App and check the requested types and file counts in the report. A successful synthetic run and an App-generated export are separate acceptance checks.
 - For the test suite, install `jsonschema==4.26.0` in a development environment and run `python3 -B -m unittest discover -s tests -v`.
@@ -66,4 +66,4 @@ See [GitHub Issues](https://github.com/Memova-ai/memova-icloud-export/issues) fo
 
 ## 中文快速开始
 
-按上面的命令安装 `v0.2.0`。在 Codex 里输入「`$memova-icloud-export` 读取 `assets/synthetic` 里最近一份可读的每日回顾并标注出处」即可试用。App 的正式目录是「iCloud Drive → Memova Exports → app-v1」，开发版使用「Memova Exports Dev → app-v1」。旧预览的 `v1` 目录仍可读取。真机联调需要验证 iPhone 写入和 Mac 上实际运行 Skill 时的读取权限。
+按上面的命令安装 `v0.3.0`。新版支持同一天内混用本地化可读文件名和旧版哈希路径，无需重命名历史文件。在 Codex 里输入「`$memova-icloud-export` 读取 `assets/synthetic` 里最近一份可读的每日回顾并标注出处」即可试用。App 的正式目录是「iCloud Drive → Memova Exports → app-v1」，开发版使用「Memova Exports Dev → app-v1」。旧预览的 `v1` 目录仍可读取。真机联调需要验证 iPhone 写入和 Mac 上实际运行 Skill 时的读取权限。

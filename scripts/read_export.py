@@ -546,7 +546,7 @@ def arguments():
         return parse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="memova-icloud-export 0.2.0 (App V1 and preview V1)")
+    parser.add_argument("--version", action="version", version="memova-icloud-export 0.3.0 (App V1 and preview V1)")
     modes = parser.add_subparsers(dest="mode", required=True)
     for mode in ("list", "read", "validate"):
         sub = modes.add_parser(mode)
