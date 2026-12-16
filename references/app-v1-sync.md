@@ -24,7 +24,7 @@ app-v1/
     favorites/{event,daily_review,meeting}/<item-key>/<sha256>.md
 ```
 
-`recording-key` and `item-key` are lowercase SHA-256 of the UTF-8 `recording_id` and `item_id`. The filename hash is the lowercase SHA-256 of the full payload bytes. The reader uses only files listed in the active day manifest. A changed item gets a new content-addressed path. Other items can retain their existing paths even when a category's revision changes.
+`recording-key` and `item-key` are lowercase SHA-256 of the UTF-8 `recording_id` and `item_id`. The filename hash is the lowercase SHA-256 of the full payload bytes. The reader uses only files listed in the active day manifest. New records may use one localized filename directly under the same category or kind directory, replacing both hash components. For example, `audio/hourly/09-00 to 10-00.m4a` and `events/09-30 企画会議.md` may appear alongside legacy paths. Verify size and SHA-256 against the manifest for both formats. A changed item gets a new path before its old file is retired. Other items can retain their existing paths even when a category's revision changes.
 
 ## Format marker and day manifest
 

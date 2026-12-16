@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import re
+import unicodedata
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
@@ -220,6 +221,22 @@ def markdown_location(file, category, day):
     return (kind, item_id), f'{directory}/{key}/{file["sha256"]}.md'
 
 
+def readable_location(path, expected):
+    """App V1 also permits one localized leaf directly in its category/kind directory."""
+    directory, _, filename = expected.rsplit("/", 2)
+    prefix = directory + "/"
+    suffix = "." + filename.rsplit(".", 1)[-1]
+    if not path.startswith(prefix) or not path.endswith(suffix):
+        return False
+    stem = path[len(prefix):-len(suffix)]
+    if not stem or stem != stem.strip(" .") or "  " in stem:
+        return False
+    if any(ch in '/\\:*?"<>|%#' or unicodedata.category(ch) in {"Cc", "Cf", "Cs"}
+           or (ch.isspace() and ch != " ") for ch in stem):
+        return False
+    return len(unicodedata.normalize("NFD", stem).encode("utf-8")) <= 192
+
+
 def read_category(value, category, *, export_format=FORMAT, day=None):
     required(value, ("state", "revision", "updated_at", "files"), category)
     state, revision, updated, files = (value[key] for key in ("state", "revision", "updated_at", "files"))
@@ -237,6 +254,7 @@ def read_category(value, category, *, export_format=FORMAT, day=None):
 
     previous = None
     identities = set()
+    locations = set()
     markdown = category in APP_MARKDOWN
     identity_field = "item_id" if markdown else "recording_id"
     for file in files:
@@ -261,8 +279,12 @@ def read_category(value, category, *, export_format=FORMAT, day=None):
         if identity in identities:
             invalid("A category lists the same item twice.")
         identities.add(identity)
-        if path != expected:
+        if path != expected and not (export_format == APP_FORMAT and readable_location(path, expected)):
             raise ExportError("unsafe_path", "A manifest path does not match its V1 directory and identity.")
+        location = unicodedata.normalize("NFD", path).casefold()
+        if location in locations:
+            invalid("A category lists the same file twice.")
+        locations.add(location)
     return value
 
 

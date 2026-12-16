@@ -582,6 +582,26 @@ class AppReaderTests(CLIReaderTestCase):
             self.assertEqual(result["status"], "invalid_contract")
             self.assertIn("same item twice", result["detail"])
 
+    def test_mixed_readable_and_legacy_paths(self):
+        entry = self.add_markdown("events", "event", "meeting", "# Meeting")
+        target = "events/12-30 企画会議 (2).md"
+        (self.root / DAY / entry["path"]).rename(self.root / DAY / target)
+        entry["path"] = target
+        self.contents["events"]["files"].sort(key=lambda item: item["path"])
+        self.write_head()
+        code, report = self.run_cli("validate", "--date", DAY)
+        self.assertEqual(code, 0, report)
+        (self.root / DAY / target).write_bytes(b"x" * entry["byte_count"])
+        code, report = self.run_cli("read", "--date", DAY)
+        self.assertEqual(report["days"][0]["contents"]["events"]["status"], "integrity_mismatch")
+
+    def test_readable_paths_must_stay_in_their_own_directory(self):
+        for path in ("events/../hidden.md", "favorites/12-30 title.md", "events/.hidden.md", "events/12-00%2Fx.md"):
+            self.contents["events"]["files"][0]["path"] = path
+            self.write_head()
+            code, report = self.run_cli("read", "--date", DAY)
+            self.assertEqual(report["days"][0]["contents"]["events"]["status"], "unsafe_path")
+
     def test_wrong_digest_path_or_bytes_emit_no_affected_category_evidence(self):
         event = self.contents["events"]["files"][0]
         event_path = self.root / DAY / event["path"]
